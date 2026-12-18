@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff sign-in · Coastline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/desk.css">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+</head>
+<body class="auth-page">
+  <main class="auth">
+    <a class="wordmark" href="/">Coastline<span>.</span></a>
+    <div class="auth-card">
+      <h1>Sign in to the rental desk</h1>
+      <p class="muted">For Coastline staff. Customers can <a href="/#manage">manage a booking</a> without an account.</p>
+      <div class="demo-note">
+        <p><strong>Trying the project?</strong> Use the demo account: username <code>demo</code>, password <code>coastline-demo</code>.</p>
+        <button class="linklike small" type="button" id="fillDemo">Fill in the demo account</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <p class="message error" id="error" role="alert"></p>
+        <button class="btn" type="submit" id="submit">Sign in</button>
+      </form>
+      <p class="small muted">New staff member? <a href="/register">Create an account</a></p>
+    </div>
+  </main>
+  <script>
+    (async () => {
+      const s = await fetch('/api/auth/status').then((r) => r.json()).catch(() => ({}));
+      if (s.authenticated) location.replace('/dashboard');
+    })();
+    document.getElementById('fillDemo').onclick = () => {
+      document.getElementById('username').value = 'demo';
+      document.getElementById('password').value = 'coastline-demo';
+      document.getElementById('submit').focus();
+    };
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit'), err = document.getElementById('error');
+      btn.disabled = true; btn.textContent = 'Signing in…'; err.textContent = '';
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: document.getElementById('username').value, password: document.getElementById('password').value }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Sign-in failed. Try again.');
+        location.href = '/dashboard';
+      } catch (e2) {
+        err.textContent = e2.message; btn.disabled = false; btn.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

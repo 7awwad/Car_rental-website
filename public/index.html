@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coastline: self-drive car rental in Bhatkal</title>
+  <meta name="description" content="Rent a self-drive car in Bhatkal for the coast road to Murudeshwar, Gokarna and Udupi. See the total price for your dates before you book.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/landing.css">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="wordmark" href="/">Coastline<span>.</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#cars">Cars</a>
+      <a href="#manage">Manage a booking</a>
+      <a href="/login">Staff sign-in</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div class="hero-copy">
+        <h1>Take the coast road out of Bhatkal.</h1>
+        <p class="lede">Self-drive cars from ₹1,800 a day. Collect from our desk in town, return to the same desk, and see the full price before you book.</p>
+
+        <form class="search" id="search">
+          <div class="field">
+            <label for="start">Pick-up</label>
+            <input type="date" id="start" required>
+          </div>
+          <div class="field">
+            <label for="end">Return</label>
+            <input type="date" id="end" required>
+          </div>
+          <button class="btn" type="submit">Show prices</button>
+        </form>
+        <p class="message error" id="searchError" role="alert"></p>
+      </div>
+
+      <figure class="route" aria-labelledby="routeCaption">
+        <svg viewBox="0 0 360 450" role="img" aria-label="Map of the coast road from Bhatkal, with approximate distances to Gokarna, Honnavar, Murudeshwar, Kundapura, Udupi and Jog Falls">
+          <path class="sea" d="M0 0 H128 C112 40 140 70 122 110 C106 146 136 170 128 205 C120 238 108 262 124 300 C138 336 112 370 120 410 L116 450 H0 Z"/>
+          <text class="sea-label" x="46" y="250" transform="rotate(-90 46 250)">Arabian Sea</text>
+          <path class="road" d="M150 40 C138 80 156 105 146 130 C138 160 152 178 148 195 C144 222 140 236 146 250 C152 290 136 320 144 345 C150 375 140 392 146 410"/>
+          <path class="road inland" d="M146 130 C190 120 240 128 296 112"/>
+          <g class="stop"><circle cx="150" cy="40" r="5"/><text x="166" y="36">Gokarna</text><text class="km" x="166" y="54">about 80 km</text></g>
+          <g class="stop"><circle cx="146" cy="130" r="5"/><text x="162" y="150">Honnavar</text><text class="km" x="162" y="168">about 35 km</text></g>
+          <g class="stop"><circle cx="296" cy="112" r="5"/><text x="306" y="76" text-anchor="end">Jog Falls</text><text class="km" x="306" y="94" text-anchor="end">about 95 km</text></g>
+          <g class="stop"><circle cx="148" cy="195" r="5"/><text x="164" y="200">Murudeshwar</text><text class="km" x="164" y="218">about 15 km</text></g>
+          <g class="stop home"><circle cx="146" cy="250" r="9"/><circle class="dot" cx="146" cy="250" r="3.5"/><text x="166" y="248">Bhatkal</text><text class="km" x="166" y="266">pick up here</text></g>
+          <g class="stop"><circle cx="144" cy="345" r="5"/><text x="160" y="350">Kundapura</text><text class="km" x="160" y="368">about 60 km</text></g>
+          <g class="stop"><circle cx="146" cy="410" r="5"/><text x="162" y="415">Udupi</text><text class="km" x="162" y="433">about 95 km</text></g>
+        </svg>
+        <figcaption id="routeCaption">Approximate road distances from our Bhatkal desk.</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap fleet" id="cars" aria-labelledby="carsHeading">
+      <div class="section-head">
+        <h2 id="carsHeading">Cars and prices</h2>
+        <p class="muted" id="tripSummary" aria-live="polite">Choose your dates to see the total for your trip.</p>
+      </div>
+      <div class="rate-sheet" role="table" aria-label="Cars and prices">
+        <div class="rate-row rate-head" role="row">
+          <span role="columnheader">Car</span>
+          <span role="columnheader">Seats</span>
+          <span role="columnheader">Gearbox</span>
+          <span role="columnheader">Fuel</span>
+          <span role="columnheader" class="right">Per day</span>
+          <span role="columnheader" class="right">Your trip</span>
+          <span role="columnheader"><span class="visually-hidden">Book</span></span>
+        </div>
+        <div id="carRows" role="rowgroup"><p class="loading muted">Loading cars…</p></div>
+      </div>
+      <p class="fine muted small">Prices include insurance and unlimited kilometres. Fuel is not included: you return the car with the same fuel level. Bring your driving licence when you pick up.</p>
+    </section>
+
+    <section class="wrap manage" id="manage" aria-labelledby="manageHeading">
+      <div>
+        <h2 id="manageHeading">Manage a booking</h2>
+        <p class="muted">Enter the reference from your confirmation and the email you booked with. You can cancel any trip that hasn’t started yet.</p>
+      </div>
+      <form id="lookup" class="lookup">
+        <div class="field">
+          <label for="lookupRef">Booking reference</label>
+          <input id="lookupRef" autocomplete="off" placeholder="CL-7KQ2XM" required maxlength="12">
+        </div>
+        <div class="field">
+          <label for="lookupEmail">Email</label>
+          <input id="lookupEmail" type="email" autocomplete="email" required>
+        </div>
+        <button class="btn secondary" type="submit">Find booking</button>
+      </form>
+      <p class="message error" id="lookupError" role="alert"></p>
+      <div id="lookupResult" class="booking-card" hidden></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Coastline is a database systems project by <a href="https://github.com/7awwad">Mohammed Jawwad Nagarmat</a>. Bookings made here are saved to a real SQLite database. It’s a demo, so the data resets from time to time and no car will turn up.</p>
+    <p class="footer-links"><a href="https://github.com/7awwad/Car_rental-website">Source code</a><a href="/login">Staff sign-in</a></p>
+  </footer>
+
+  <dialog id="bookDialog" aria-labelledby="bookTitle">
+    <form method="dialog" id="bookForm" class="dialog-body">
+      <div>
+        <h2 id="bookTitle">Book this car</h2>
+        <p class="muted" id="bookQuote"></p>
+      </div>
+      <div class="form-grid">
+        <div class="field full"><label for="bName">Full name</label><input id="bName" autocomplete="name" required maxlength="80"></div>
+        <div class="field"><label for="bEmail">Email</label><input id="bEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="bPhone">Phone</label><input id="bPhone" type="tel" autocomplete="tel" required maxlength="20"></div>
+        <div class="field full"><label for="bLicence">Driving licence number <span class="hint">As printed on your licence</span></label><input id="bLicence" required maxlength="20"></div>
+      </div>
+      <p class="message error" id="bookError" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn secondary" type="button" data-close>Back to cars</button>
+        <button class="btn" type="submit" id="bookSubmit">Confirm booking</button>
+      </div>
+    </form>
+    <div class="dialog-body" id="bookDone" hidden>
+      <h2>Booking confirmed</h2>
+      <p id="doneText"></p>
+      <p class="reference num" id="doneRef"></p>
+      <p class="muted small">Keep this reference. You’ll need it with your email to manage or cancel the booking.</p>
+      <div class="dialog-actions"><button class="btn" type="button" data-close>Done</button></div>
+    </div>
+  </dialog>
+
+  <script src="/assets/landing.js" defer></script>
+</body>
+</html>

@@ -1,22 +1,53 @@
-# Coastline · Car Rental Management
+# Coastline: car rental management
 
-[Open the booking demo](https://7awwad.github.io/Car_rental-website/) · [Browse the staff dashboard source](./index.html)
+A database systems project by **Mohammed Jawwad Nagarmat**. Coastline is a self-drive rental service in Bhatkal with two faces on one SQLite database:
 
-A self-drive rental project by **Mohammed Jawwad Nagarmat**. The public Coastline demo lets you compare cars by total trip price, review a reservation, and cancel it later. Demo prices are in Indian rupees. Reservations are stored in your browser for this demo.
+- **Booking site** (`/`): customers pick dates, see which cars are free and what the trip costs in total, book a car, then look up or cancel the booking with its reference and email.
+- **Rental desk** (`/login`, `/dashboard`): staff see today's cars on the road and upcoming pick-ups, create counter rentals, mark cars returned, and manage the fleet and customer records.
 
-### Try the booking flow
+Demo staff account: `demo` / `coastline-demo`.
 
-1. Choose pick-up and return dates and select **Find available cars**.
-2. Review a vehicle’s daily rate, rental length, and total. Confirm to get a booking reference.
-3. Under **My bookings**, cancel a reservation to make the car available again. A return date can be another booking’s pick-up date.
+## Database design
 
-### Run the Express and SQLite project locally
+| Table | Purpose | Key constraints |
+| --- | --- | --- |
+| `cars` | The fleet | Unique number plate, `CHECK` on year, seats, gearbox, fuel and a positive daily rate |
+| `customers` | People who rent | Unique email and unique driving licence number |
+| `rentals` | One customer renting one car for a date range | Foreign keys to `cars` and `customers` with `ON DELETE RESTRICT`, `CHECK (end_date > start_date)`, status `booked` / `completed` / `cancelled` |
+| `users` | Staff accounts | Unique username and email, bcrypt password hashes |
 
-With Node.js and npm installed, run these commands from the repository root:
+Things worth looking at in `lib/`:
+
+- **Foreign keys are enforced.** SQLite ignores `FOREIGN KEY` clauses unless `PRAGMA foreign_keys = ON` is set on the connection, so deleting a car or customer with rental history is refused by the database itself.
+- **No double booking.** A car is unavailable when a booked rental overlaps the requested dates (`start_date < requested_end AND end_date > requested_start`). The check and the insert run in one `BEGIN IMMEDIATE` transaction, so two requests can't book the same car at once.
+- **All-or-nothing online bookings.** The customer record and the rental are written in the same transaction. If the car turns out to be taken, no orphan customer is left behind.
+- **Availability is derived, not stored.** Whether a car is out today comes from the rentals table, so it can't drift out of sync with a separate status flag.
+
+## Run it locally
+
+Requires Node.js 22.13 or newer (it uses the built-in `node:sqlite` module).
 
 ```sh
 npm install
 npm start
 ```
 
-Open [the local dashboard](http://localhost:3000/dashboard). The original app manages cars, customers, and rentals in SQLite. The separate [public demo](./docs/index.html) uses sample inventory and browser storage. No payments are collected.
+Open <http://localhost:3000>. The database is created in `data/` on first run with sample cars, customers and rentals. Delete that folder to start fresh.
+
+Set `SESSION_SECRET` (see `.env.example`) to keep sessions across restarts. Without it, a random secret is used for each run.
+
+## Deploying to Vercel
+
+`api/index.js` runs the Express API as a serverless function and `public/` is served as static files. Set the `SESSION_SECRET` environment variable in the Vercel project before deploying.
+
+On Vercel the database lives in `/tmp`, which is temporary. The demo data resets whenever the function restarts, which suits a portfolio demo. A production version would use a hosted database such as Turso or Postgres.
+
+## Project layout
+
+```
+api/index.js        Vercel function entry
+lib/app.js          Express routes and validation
+lib/db.js           Schema, constraints and sample data
+public/             Booking site, sign-in pages and the rental desk
+scripts/dev.js      Local server
+```

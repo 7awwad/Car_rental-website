@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rental desk · Coastline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/desk.css">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+</head>
+<body class="desk" hidden>
+  <header class="desk-bar">
+    <div class="wrap desk-bar-inner">
+      <a class="wordmark" href="/dashboard">Coastline<span>.</span> <small>desk</small></a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#today" data-tab="today">Today</a>
+        <a href="#rentals" data-tab="rentals">Rentals</a>
+        <a href="#cars" data-tab="cars">Cars</a>
+        <a href="#customers" data-tab="customers">Customers</a>
+      </nav>
+      <div class="who"><span id="who"></span><button class="linklike small" type="button" id="signOut">Sign out</button></div>
+    </div>
+  </header>
+
+  <main class="wrap desk-main">
+    <p class="message" id="flash" role="status"></p>
+
+    <section data-panel="today" aria-labelledby="todayHeading">
+      <div class="panel-head">
+        <h1 id="todayHeading">Today</h1>
+        <p class="muted" id="todayDate"></p>
+      </div>
+      <dl class="figures" id="figures"></dl>
+      <div class="split">
+        <div>
+          <h2 class="h-small">Out on the road</h2>
+          <ul class="ledger" id="outList"></ul>
+        </div>
+        <div>
+          <h2 class="h-small">Next pick-ups</h2>
+          <ul class="ledger" id="nextList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="rentals" aria-labelledby="rentalsHeading" hidden>
+      <div class="panel-head">
+        <h1 id="rentalsHeading">Rentals</h1>
+        <div class="panel-tools">
+          <label class="visually-hidden" for="rentalFilter">Show</label>
+          <select id="rentalFilter" class="select-quiet">
+            <option value="booked">Open rentals</option>
+            <option value="all">All rentals</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="btn" type="button" data-open="rentalDialog">New rental</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Reference</th><th>Customer</th><th>Car</th><th>Dates</th><th class="right">Total</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="rentalRows"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="cars" aria-labelledby="carsHeading" hidden>
+      <div class="panel-head">
+        <h1 id="carsHeading">Cars</h1>
+        <div class="panel-tools"><button class="btn" type="button" data-open="carDialog">Add car</button></div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Car</th><th>Number plate</th><th>Seats</th><th>Gearbox</th><th>Fuel</th><th class="right">Per day</th><th>Today</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="carRows"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="customers" aria-labelledby="customersHeading" hidden>
+      <div class="panel-head">
+        <h1 id="customersHeading">Customers</h1>
+        <div class="panel-tools"><button class="btn" type="button" data-open="customerDialog">Add customer</button></div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Licence</th><th class="right">Rentals</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="customerRows"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <dialog id="rentalDialog" aria-labelledby="rentalTitle">
+    <form class="dialog-body" data-form="rental">
+      <h2 id="rentalTitle">New rental</h2>
+      <div class="form-grid">
+        <div class="field full"><label for="rCustomer">Customer</label><select id="rCustomer" name="customer_id" required></select></div>
+        <div class="field full"><label for="rCar">Car</label><select id="rCar" name="car_id" required></select></div>
+        <div class="field"><label for="rStart">Pick-up</label><input id="rStart" name="start_date" type="date" required></div>
+        <div class="field"><label for="rEnd">Return</label><input id="rEnd" name="end_date" type="date" required></div>
+      </div>
+      <p class="muted small" id="rQuote"></p>
+      <p class="message error" role="alert"></p>
+      <div class="dialog-actions"><button class="btn secondary" type="button" data-close>Cancel</button><button class="btn" type="submit">Create rental</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="carDialog" aria-labelledby="carTitle">
+    <form class="dialog-body" data-form="car">
+      <h2 id="carTitle">Add a car</h2>
+      <div class="form-grid">
+        <div class="field"><label for="cMake">Make</label><input id="cMake" name="make" required maxlength="40" placeholder="Maruti Suzuki"></div>
+        <div class="field"><label for="cModel">Model</label><input id="cModel" name="model" required maxlength="40" placeholder="Baleno"></div>
+        <div class="field"><label for="cYear">Year</label><input id="cYear" name="year" type="number" min="2000" max="2100" required></div>
+        <div class="field"><label for="cCategory">Category</label><input id="cCategory" name="category" required maxlength="30" placeholder="Hatchback"></div>
+        <div class="field"><label for="cSeats">Seats</label><input id="cSeats" name="seats" type="number" min="2" max="9" value="5" required></div>
+        <div class="field"><label for="cRate">Rate per day (₹)</label><input id="cRate" name="daily_rate" type="number" min="1" required></div>
+        <div class="field"><label for="cGear">Gearbox</label><select id="cGear" name="transmission"><option>Manual</option><option>Automatic</option></select></div>
+        <div class="field"><label for="cFuel">Fuel</label><select id="cFuel" name="fuel"><option>Petrol</option><option>Diesel</option><option>Electric</option><option>CNG</option></select></div>
+        <div class="field full"><label for="cPlate">Number plate</label><input id="cPlate" name="license_plate" required maxlength="20" placeholder="KA 47 S 1234"></div>
+      </div>
+      <p class="message error" role="alert"></p>
+      <div class="dialog-actions"><button class="btn secondary" type="button" data-close>Cancel</button><button class="btn" type="submit">Add car</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="customerDialog" aria-labelledby="customerTitle">
+    <form class="dialog-body" data-form="customer">
+      <h2 id="customerTitle">Add a customer</h2>
+      <div class="form-grid">
+        <div class="field full"><label for="uName">Full name</label><input id="uName" name="name" required maxlength="80"></div>
+        <div class="field"><label for="uEmail">Email</label><input id="uEmail" name="email" type="email" required></div>
+        <div class="field"><label for="uPhone">Phone</label><input id="uPhone" name="phone" type="tel" required maxlength="20"></div>
+        <div class="field full"><label for="uLicence">Driving licence number</label><input id="uLicence" name="license_number" required maxlength="20"></div>
+      </div>
+      <p class="message error" role="alert"></p>
+      <div class="dialog-actions"><button class="btn secondary" type="button" data-close>Cancel</button><button class="btn" type="submit">Add customer</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-body">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmText" class="muted"></p>
+      <div class="dialog-actions"><button class="btn secondary" type="button" data-close>Go back</button><button class="btn danger" type="button" id="confirmGo"></button></div>
+    </div>
+  </dialog>
+
+  <script src="/assets/dashboard.js" defer></script>
+</body>
+</html>
