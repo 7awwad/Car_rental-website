@@ -38,7 +38,7 @@ Set `SESSION_SECRET` (see `.env.example`) to keep sessions across restarts. With
 
 ## Deploying to Vercel
 
-`api/index.js` runs the Express API as a serverless function and `public/` is served as static files. Set the `SESSION_SECRET` environment variable in the Vercel project before deploying.
+`api/index.js` runs the Express API as a serverless function and `public/` is served as static files. Optionally set a `SESSION_SECRET` environment variable in the Vercel project so sign-ins survive function restarts.
 
 On Vercel the database lives in `/tmp`, which is temporary. The demo data resets whenever the function restarts, which suits a portfolio demo. A production version would use a hosted database such as Turso or Postgres.
 
