@@ -1,6 +1,6 @@
 # Coastline · Car Rental Management
 
-[Open the booking demo](https://7awwad.github.io/DBMS/) · [Browse the staff dashboard source](./index.html)
+[Open the booking demo](https://7awwad.github.io/Car_rental-website/) · [Browse the staff dashboard source](./index.html)
 
 A self-drive rental project by **Mohammed Jawwad Nagarmat**. The public Coastline demo lets you compare cars by total trip price, review a reservation, and cancel it later. Demo prices are in Indian rupees. Reservations are stored in your browser for this demo.
 
