@@ -1,5 +1,7 @@
 # Coastline: car rental management
 
+**Live site: [coastline-rentals.vercel.app](https://coastline-rentals.vercel.app)**
+
 A database systems project by **Mohammed Jawwad Nagarmat**. Coastline is a self-drive rental service in Bhatkal with two faces on one SQLite database:
 
 - **Booking site** (`/`): customers pick dates, see which cars are free and what the trip costs in total, book a car, then look up or cancel the booking with its reference and email.
